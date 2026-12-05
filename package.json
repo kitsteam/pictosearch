@@ -11,12 +11,9 @@
   "dependencies": {
     "@emotion/react": "^11.14.0",
     "@emotion/styled": "^11.14.1",
-    "@fontsource/roboto": "^5.2.9",
     "@mui/icons-material": "^7.3.5",
     "@mui/material": "^7.3.5",
-    "@mui/styles": "^6.5.0",
     "@mui/system": "^7.3.11",
-    "clipboardy": "^4.0.0",
     "dequal": "^2.0.3",
     "file-saver": "^2.0.5",
     "i18next": "^25.6.3",
@@ -33,8 +30,7 @@
     "react-router-dom": "^7.18.3",
     "swr": "^2.3.6",
     "use-image": "^1.1.4",
-    "uuid": "^11.0.3",
-    "web-vitals": "^5.1.0"
+    "uuid": "^11.0.3"
   },
   "scripts": {
     "build": "LAYOUT=element vite build",
