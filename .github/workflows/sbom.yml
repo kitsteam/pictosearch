@@ -140,6 +140,9 @@ jobs:
       # The SBOM cataloger adds the packages of each SBOM file in the image,
       # such as *.cdx.json. A bundle contains no package.json, so an image
       # build describes the packages of a bundle in such a file.
+      # Syft lists a package without a version with the version UNKNOWN, such
+      # as an import path like rxjs/operators that holds its own package.json.
+      # The SBOM keeps these entries as known unknowns.
       - name: Generate the SBOM
         env:
           SYFT_IMAGE: ghcr.io/anchore/syft:v1.57.1@sha256:03215d0e98b661d0ecbc8575dbc14d65be1743b5de5df6410aecb7e80f95b060
@@ -166,11 +169,6 @@ jobs:
              --arg license "$LICENSE" \
              --arg tag "$RELEASE_TAG" \
              -f .github/scripts/sbom/set-root-component.jq "$FILE" > "${FILE}.tmp"
-          mv "${FILE}.tmp" "$FILE"
-
-      - name: Drop import path entries
-        run: |
-          jq -f .github/scripts/sbom/drop-import-paths.jq "$FILE" > "${FILE}.tmp"
           mv "${FILE}.tmp" "$FILE"
 
       # Keeps maintainer names but no email addresses in the public SBOM.
