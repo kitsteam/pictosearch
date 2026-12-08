@@ -15,6 +15,11 @@ RUN apk add --no-cache \
 
 # make sure node-gyp sees python
 ENV PYTHON=/usr/bin/python3
+# canvas has no musl prebuild, so pnpm builds it with node-gyp. The node-gyp
+# bundled in pnpm 12.25.1 crashes while it unpacks the Node headers it
+# downloads ("extract needs input or file"). The Node image ships the headers
+# in /usr/local/include/node, so node-gyp reads them from there.
+ENV npm_config_nodedir=/usr/local
 
 ENV PATH=/app/node_modules/.bin:$PATH
 
