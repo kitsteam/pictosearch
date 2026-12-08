@@ -7,7 +7,7 @@
     "name": "Klaus Herberth",
     "email": "klaus@jsxc.org"
   },
-  "packageManager": "pnpm@10.33.4",
+  "packageManager": "pnpm@12.25.1",
   "dependencies": {
     "@emotion/react": "^11.14.0",
     "@emotion/styled": "^11.14.1",

@@ -1,6 +1,6 @@
-ARG NODE_VERSION=24.22.1
+ARG NODE_VERSION=24.22.3
 ARG ALPINE_VERSION=3.24
-ARG PNPM_VERSION=10.33.4
+ARG PNPM_VERSION=12.25.1
 
 FROM node:${NODE_VERSION}-alpine${ALPINE_VERSION} AS install
 WORKDIR /app
@@ -24,7 +24,7 @@ RUN corepack enable \
  && corepack prepare pnpm@${PNPM_VERSION} --activate
 
 # Copy manifests + lockfile first for layer caching
-COPY package.json pnpm-lock.yaml pnpm-workspace.yaml .npmrc ./
+COPY package.json pnpm-lock.yaml pnpm-workspace.yaml ./
 
 RUN pnpm install --frozen-lockfile
 
@@ -49,25 +49,29 @@ ENV VITE_API_IMAGES=/arasaac/images
 
 RUN pnpm run build:app
 
-# The frontend ships as a bundle, so its packages leave no package.json in the
-# image and the SBOM scanner misses them. Keep only the package.json of the app
-# and of each runtime dependency. jq reads the dependency tree. The filter reads
-# the `dependencies` of the JSON tree, because the flat `--parseable` list also
-# names the dev dependencies of the root. The filter drops typescript and the
-# @types packages, optional peers that pnpm resolves from the dev dependencies
-# and that the bundle does not contain.
+# The frontend is deployed as a bundle, so the image contains no package.json
+# of its packages and the SBOM scanner misses them. pnpm writes the app and its
+# runtime dependencies to a CycloneDX file, which the scanner reads from the
+# image. strip-emails.jq removes the email addresses that pnpm copies from each
+# package.json author, and fails the build if one remains.
+COPY .github/scripts/sbom/strip-emails.jq /tmp/strip-emails.jq
 RUN apk add --no-cache jq \
- && set -o pipefail \
- && pnpm list --prod --depth Infinity --json \
-  | jq -r 'def paths: select((.from // "") as $n | $n != "typescript" and ($n | startswith("@types/") | not)) | .path, (.dependencies // {} | .[] | paths); .[] | paths' \
-  | sed -e 's#^/app/##' -e 's#^/app$#.#' -e 's#$#/package.json#' \
-  | sort -u \
-  | tar -cf - -T - \
-  | (mkdir -p /app/frontend-manifests && tar -xf - -C /app/frontend-manifests)
+ && pnpm sbom --prod --sbom-format cyclonedx --sbom-type application \
+  --out /tmp/pictosearch-frontend.cdx.json \
+ && jq -f /tmp/strip-emails.jq /tmp/pictosearch-frontend.cdx.json \
+  > /app/pictosearch-frontend.cdx.json
 
 FROM nginx/nginx-unprivileged:1.30.7-alpine3.24-slim AS production
+
+# zlib, OpenSSL and BusyBox are upgraded because the base image still contains
+# the releases before their security fixes.
+# The base image runs as the nginx user, and apk needs root.
+USER root
+RUN apk upgrade --no-cache zlib libssl3 libcrypto3 busybox busybox-binsh ssl_client
+USER nginx
+
 COPY --from=build /app/build /usr/share/nginx/html
-COPY --from=build /app/frontend-manifests/ /usr/share/pictosearch/frontend-manifests/
+COPY --from=build /app/pictosearch-frontend.cdx.json /usr/share/pictosearch/
 COPY config/nginx/default.conf /etc/nginx/conf.d/default.conf
 
 CMD ["nginx", "-g", "daemon off;"]

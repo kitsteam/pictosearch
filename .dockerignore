@@ -2,6 +2,9 @@
 !src/
 !public/
 !config/
+# The image build strips the email addresses from the frontend SBOM with a
+# filter from this folder.
+!.github/scripts/sbom/
 # .env is fine as only external public links are managed inside the file
 !.env
 !index.html
@@ -14,4 +17,3 @@
 !tsconfig.json
 !pnpm-lock.yaml
 !pnpm-workspace.yaml
-!.npmrc
