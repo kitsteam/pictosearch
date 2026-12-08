@@ -1,0 +1,11 @@
+{
+  "supplier": { "name": "kitsteam", "url": "https://kits.blog" },
+  "license": "MIT",
+  "images": [
+    {
+      "name": "pictosearch",
+      "image": "ghcr.io/kitsteam/pictosearch",
+      "requiredPackages": ["pictogram-viewer", "react"]
+    }
+  ]
+}
