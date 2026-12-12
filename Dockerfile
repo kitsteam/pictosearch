@@ -66,7 +66,7 @@ RUN apk add --no-cache jq \
  && jq -f /tmp/strip-emails.jq /tmp/pictosearch-frontend.cdx.json \
   > /app/pictosearch-frontend.cdx.json
 
-FROM nginx/nginx-unprivileged:1.30.8-alpine3.24-slim AS production
+FROM nginx/nginx-unprivileged:1.31.10-alpine3.24-slim AS production
 
 # zlib, OpenSSL and BusyBox are upgraded because the base image still contains
 # the releases before their security fixes.
