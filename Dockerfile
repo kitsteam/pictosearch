@@ -1,4 +1,4 @@
-ARG NODE_VERSION=24.22.3
+ARG NODE_VERSION=24.24.0
 ARG ALPINE_VERSION=3.24
 ARG PNPM_VERSION=12.25.1
 
@@ -66,7 +66,7 @@ RUN apk add --no-cache jq \
  && jq -f /tmp/strip-emails.jq /tmp/pictosearch-frontend.cdx.json \
   > /app/pictosearch-frontend.cdx.json
 
-FROM nginx/nginx-unprivileged:1.30.7-alpine3.24-slim AS production
+FROM nginx/nginx-unprivileged:1.30.8-alpine3.24-slim AS production
 
 # zlib, OpenSSL and BusyBox are upgraded because the base image still contains
 # the releases before their security fixes.
