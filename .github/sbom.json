@@ -5,7 +5,7 @@
     {
       "name": "pictosearch",
       "image": "ghcr.io/kitsteam/pictosearch",
-      "requiredPackages": ["pictogram-viewer", "react"]
+      "requiredPackages": ["pictogram-viewer", "react", "express"]
     }
   ]
 }

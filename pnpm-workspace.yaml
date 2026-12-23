@@ -1,6 +1,7 @@
-# Settings-only workspace file. The `packages:` key is intentionally omitted —
-# this is a single-package repo. pnpm only reads the knobs below when this file
-# exists, which is why it is present despite there being no workspace members.
+# The frontend is the root package. server/ is the web server of the production
+# image, with its own dependencies.
+packages:
+  - server
 # 7-day quarantine on newly published versions (mitigates fast-revoked malicious releases).
 # Added LAST, after the lockfile was generated and is stable — frozen installs do not
 # re-resolve, so this never blocks CI/Docker.

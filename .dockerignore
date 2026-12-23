@@ -1,7 +1,8 @@
 *
 !src/
 !public/
-!config/
+!server/
+server/node_modules/
 # The image build strips the email addresses from the frontend SBOM with a
 # filter from this folder.
 !.github/scripts/sbom/

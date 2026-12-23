@@ -11,7 +11,8 @@ its runtime dependencies to the CycloneDX file
 `/usr/share/pictosearch/pictosearch-frontend.cdx.json` with `pnpm sbom`. The
 SBOM lists those packages from there. `.github/scripts/sbom/strip-emails.jq`
 removes the email addresses that pnpm copies from each package author, and the
-image build fails if one remains.
+image build fails if one remains. The packages of the web server in `server/`
+are installed in the image, so Syft finds them there.
 
 The release workflow applies the filters in `.github/scripts/sbom/`
 (`set-root-component.jq` and `strip-emails.jq`) to the SBOM that Syft writes.
