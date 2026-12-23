@@ -69,7 +69,15 @@ If a new translatable key is added to the code, `pnpm exec i18next` will add it 
 language files.
 
 ## :train2: Protect user privacy
-To protect the privacy of users, you can configure a proxy for all endpoints.
+The Docker image (`docker compose -f docker-compose-prod.yml up --build`)
+protects the privacy of users by default. The browser only contacts the small
+Express server in `server/`, which makes its own requests to ARASAAC. No header,
+cookie or IP address of a user reaches ARASAAC, only the search term and the
+chosen pictogram options. The server returns only the response body, follows
+redirects only to ARASAAC, and writes no access log.
+
+Without the Docker image, the browser contacts ARASAAC directly. To avoid this,
+configure a proxy for all endpoints:
 
 1. Configure a proxy for `https://api.arasaac.org/api` and
    `https://static.arasaac.org/images`. E.g. use can use [mod_proxy] (`ProxyPass

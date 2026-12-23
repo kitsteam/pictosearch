@@ -30,6 +30,7 @@ RUN corepack enable \
 
 # Copy manifests + lockfile first for layer caching
 COPY package.json pnpm-lock.yaml pnpm-workspace.yaml ./
+COPY server/package.json server/
 
 RUN pnpm install --frozen-lockfile
 
@@ -39,7 +40,7 @@ ENV INLINE_RUNTIME_CHUNK=false
 FROM install AS build
 COPY src src
 COPY public public
-COPY config config
+COPY server server
 COPY tsconfig.json ./
 COPY index.html ./
 COPY vite.config.js ./
@@ -54,6 +55,9 @@ ENV VITE_API_IMAGES=/arasaac/images
 
 RUN pnpm run build:app
 
+# Copies the server and only its own runtime dependencies to /server.
+RUN pnpm --filter pictosearch-server deploy --prod --legacy /server
+
 # The frontend is deployed as a bundle, so the image contains no package.json
 # of its packages and the SBOM scanner misses them. pnpm writes the app and its
 # runtime dependencies to a CycloneDX file, which the scanner reads from the
@@ -66,20 +70,26 @@ RUN apk add --no-cache jq \
  && jq -f /tmp/strip-emails.jq /tmp/pictosearch-frontend.cdx.json \
   > /app/pictosearch-frontend.cdx.json
 
-FROM nginx/nginx-unprivileged:1.31.11-alpine3.24-slim AS production
+FROM node:${NODE_VERSION}-alpine${ALPINE_VERSION} AS production
+WORKDIR /app
+ENV NODE_ENV=production
 
-# zlib, OpenSSL and BusyBox are upgraded because the base image still contains
-# the releases before their security fixes.
-# The base image runs as the nginx user, and apk needs root.
-# USER takes the numeric UID 101 of nginx: with runAsNonRoot, Kubernetes
-# refuses to start an image whose user is a name, because it cannot check
-# that the name maps to a UID other than 0.
-USER root
-RUN apk upgrade --no-cache zlib libssl3 libcrypto3 busybox busybox-binsh ssl_client
-USER 101
+# zlib, OpenSSL and BusyBox are upgraded because the base image can contain
+# the releases before their security fixes. The server needs node only, so the
+# package managers of the base image are removed.
+RUN apk upgrade --no-cache zlib libssl3 libcrypto3 busybox busybox-binsh ssl_client \
+ && rm -rf /usr/local/lib/node_modules /opt/yarn-* \
+  /usr/local/bin/npm /usr/local/bin/npx /usr/local/bin/corepack \
+  /usr/local/bin/yarn /usr/local/bin/yarnpkg
 
-COPY --from=build /app/build /usr/share/nginx/html
+COPY --from=build /server ./
+COPY --from=build /app/build ./public
 COPY --from=build /app/pictosearch-frontend.cdx.json /usr/share/pictosearch/
-COPY config/nginx/default.conf /etc/nginx/conf.d/default.conf
 
-CMD ["nginx", "-g", "daemon off;"]
+# The numeric UID of the node user: with runAsNonRoot, Kubernetes refuses to
+# start an image whose user is a name, because it cannot check that the name
+# maps to a UID other than 0.
+USER 1000
+EXPOSE 8080
+
+CMD ["node", "index.js"]

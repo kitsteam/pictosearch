@@ -20,8 +20,8 @@ export default defineConfig([
     },
   },
   {
-    // Vite/i18next config files run in Node, not the browser.
-    files: ['*.config.js', 'config/**/*.js'],
+    // Config files and the web server run in Node, not the browser.
+    files: ['*.config.js', 'server/**/*.js'],
     extends: [js.configs.recommended],
     languageOptions: {
       globals: globals.node,
